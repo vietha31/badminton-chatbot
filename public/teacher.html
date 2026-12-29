@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khu vực Giáo viên — Trợ lý Cầu lông Lớp 10</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="header-top">
+          <div class="brand">
+            <div class="brand-icon" aria-hidden="true">📋</div>
+            <div class="brand-text">
+              <h1 class="brand-title">Khu vực Giáo viên — Cầu lông 10</h1>
+              <p class="brand-subtitle">Theo dõi câu hỏi học sinh, quản lý bài học &amp; cấu hình thông báo email</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <a class="header-link" href="/">← Trang học sinh</a>
+            <button type="button" id="teacher-logout-btn" class="header-link hidden">
+              Đăng xuất
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Auth Gate -->
+      <section id="teacher-login" class="card">
+        <h2 class="card-title">Đăng nhập khu vực giáo viên</h2>
+        <p class="card-subtitle">
+          Nhập mã truy cập giáo viên để xem danh sách câu hỏi học sinh, chỉnh sửa bài học và cấu hình gửi email.
+        </p>
+        <form id="teacher-login-form" novalidate>
+          <div class="form-grid" style="max-width: 420px;">
+            <div class="field">
+              <label for="teacher-passcode">Mã truy cập (Passcode)</label>
+              <input
+                id="teacher-passcode"
+                name="passcode"
+                type="password"
+                class="input"
+                autocomplete="current-password"
+                placeholder="Nhập mã truy cập giáo viên"
+                required
+              >
+            </div>
+          </div>
+          <div id="login-error" class="alert alert-error hidden" role="alert"></div>
+          <div class="actions-row">
+            <button type="submit" id="login-submit-btn" class="btn btn-primary">
+              Đăng nhập
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Authenticated Teacher Dashboard -->
+      <section id="teacher-dashboard" class="hidden">
+        <div class="teacher-tabs" role="tablist" aria-label="Quản trị giáo viên">
+          <button
+            type="button"
+            id="tab-btn-questions"
+            class="teacher-tab-btn active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="tab-questions"
+          >
+            Câu hỏi học sinh
+          </button>
+          <button
+            type="button"
+            id="tab-btn-lessons"
+            class="teacher-tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-lessons"
+          >
+            Quản lý bài học
+          </button>
+          <button
+            type="button"
+            id="tab-btn-settings"
+            class="teacher-tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-settings"
+          >
+            Cài đặt Email &amp; Hệ thống
+          </button>
+        </div>
+
+        <!-- Tab 1: Câu hỏi học sinh -->
+        <div id="tab-questions" class="card" role="tabpanel" aria-labelledby="tab-btn-questions">
+          <h2 class="card-title">Danh sách câu hỏi của học sinh</h2>
+          <p id="q-total-summary" class="card-subtitle">Đang tải dữ liệu...</p>
+
+          <div class="toolbar">
+            <div class="toolbar-row">
+              <input
+                id="q-search"
+                type="search"
+                class="input"
+                placeholder="Tìm theo tên học sinh, lớp, câu hỏi..."
+                aria-label="Tìm kiếm câu hỏi học sinh"
+              >
+              <select id="q-lesson-filter" class="select" aria-label="Lọc theo bài học">
+                <option value="">Tất cả bài học</option>
+              </select>
+              <button type="button" id="q-refresh-btn" class="btn btn-secondary">
+                Làm mới
+              </button>
+            </div>
+          </div>
+
+          <div id="questions-status" class="alert hidden" role="status"></div>
+          <div id="questions-list" class="question-cards"></div>
+        </div>
+
+        <!-- Tab 2: Quản lý bài học -->
+        <div id="tab-lessons" class="hidden" role="tabpanel" aria-labelledby="tab-btn-lessons">
+          <div class="card">
+            <div class="lesson-item-head">
+              <div>
+                <h2 class="card-title">Danh sách bài học</h2>
+                <p class="card-subtitle">
+                  Quản lý bài học mặc định và các bài học mới. Chatbot và mục Ôn tập kiến thức sẽ sử dụng ngay nội dung sau khi lưu.
+                </p>
+              </div>
+              <button type="button" id="new-lesson-btn" class="btn btn-primary">
+                + Tạo bài học mới
+              </button>
+            </div>
+
+            <div id="lessons-status" class="alert hidden" role="status"></div>
+            <div id="lessons-list" class="lesson-list"></div>
+          </div>
+
+          <!-- Structured Dynamic Lesson Editor -->
+          <div id="lesson-editor" class="card hidden">
+            <h2 id="lesson-editor-title" class="card-title">Chỉnh sửa bài học</h2>
+            <p class="card-subtitle">Điền nội dung theo từng phần cấu trúc bên dưới.</p>
+
+            <form id="lesson-editor-form" novalidate>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="ed-title">Tên bài học <span aria-hidden="true">*</span></label>
+                  <input id="ed-title" type="text" class="input" required placeholder="Ví dụ: Kĩ thuật đập cầu thuận tay">
+                </div>
+                <div class="field">
+                  <label for="ed-subject">Môn học / Chủ đề</label>
+                  <input id="ed-subject" type="text" class="input" placeholder="Ví dụ: Giáo dục thể chất 10 — Nội dung tự chọn: Cầu lông">
+                </div>
+                <div class="field">
+                  <label for="ed-summary">Tóm tắt tổng quan bài học</label>
+                  <textarea id="ed-summary" class="textarea" rows="3" placeholder="Mô tả ngắn gọn mục tiêu và trọng tâm của bài học..."></textarea>
+                </div>
+                <label class="checkbox-row">
+                  <input id="ed-is-active" type="checkbox">
+                  <span>Đặt làm bài hiện hành ngay khi lưu</span>
+                </label>
+              </div>
+
+              <!-- Dynamic Sections -->
+              <div class="editor-section-group">
+                <div class="editor-group-header">
+                  <h3>Phần 1. Các mục kiến thức (Sections)</h3>
+                  <button type="button" id="add-section-btn" class="btn btn-secondary btn-sm">
+                    + Thêm mục kiến thức
+                  </button>
+                </div>
+                <div id="ed-sections-list"></div>
+              </div>
+
+              <!-- Dynamic Comparisons -->
+              <div class="editor-section-group">
+                <div class="editor-group-header">
+                  <h3>Bảng so sánh (Comparisons)</h3>
+                  <button type="button" id="add-comparison-btn" class="btn btn-secondary btn-sm">
+                    + Thêm dòng so sánh
+                  </button>
+                </div>
+                <div id="ed-comparisons-list"></div>
+              </div>
+
+              <!-- Dynamic Common Errors -->
+              <div class="editor-section-group">
+                <div class="editor-group-header">
+                  <h3>Lỗi sai thường gặp &amp; Cách khắc phục</h3>
+                  <button type="button" id="add-error-btn" class="btn btn-secondary btn-sm">
+                    + Thêm lỗi thường gặp
+                  </button>
+                </div>
+                <div id="ed-errors-list"></div>
+              </div>
+
+              <!-- Dynamic FAQs -->
+              <div class="editor-section-group">
+                <div class="editor-group-header">
+                  <h3>Phần 2. Câu hỏi thường gặp (FAQs)</h3>
+                  <button type="button" id="add-faq-btn" class="btn btn-secondary btn-sm">
+                    + Thêm câu hỏi FAQ
+                  </button>
+                </div>
+                <div id="ed-faqs-list"></div>
+              </div>
+
+              <div id="lesson-editor-error" class="alert alert-error hidden" role="alert"></div>
+
+              <div class="actions-row">
+                <button type="submit" id="save-lesson-btn" class="btn btn-primary">
+                  Lưu bài học
+                </button>
+                <button type="button" id="cancel-lesson-btn" class="btn btn-secondary">
+                  Hủy
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Tab 3: Cài đặt Email & Hệ thống -->
+        <div id="tab-settings" class="card hidden" role="tabpanel" aria-labelledby="tab-btn-settings">
+          <h2 class="card-title">Cài đặt Email &amp; Hệ thống</h2>
+          <p class="card-subtitle">
+            Cấu hình địa chỉ email nhận thông báo khi học sinh gửi câu hỏi và thông số máy chủ SMTP.
+          </p>
+
+          <form id="settings-form" novalidate>
+            <div class="settings-group">
+              <h3>Thông tin nhận thông báo</h3>
+              <div class="field">
+                <label for="set-teacher-email">Email giáo viên nhận thông báo</label>
+                <input
+                  id="set-teacher-email"
+                  type="email"
+                  class="input"
+                  placeholder="hn4956804@gmail.com"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <h3>Cấu hình máy chủ SMTP</h3>
+              <div class="form-grid form-grid-2">
+                <div class="field">
+                  <label for="set-smtp-host">SMTP Host</label>
+                  <input id="set-smtp-host" type="text" class="input" placeholder="Ví dụ: smtp.gmail.com">
+                </div>
+                <div class="field">
+                  <label for="set-smtp-port">SMTP Port</label>
+                  <input id="set-smtp-port" type="number" class="input" min="1" max="65535" placeholder="587">
+                </div>
+                <div class="field">
+                  <label for="set-smtp-user">Tài khoản SMTP (Username)</label>
+                  <input id="set-smtp-user" type="text" class="input" autocomplete="off" placeholder="Địa chỉ email gửi">
+                </div>
+                <div class="field">
+                  <label for="set-smtp-from">Địa chỉ người gửi (From - tùy chọn)</label>
+                  <input id="set-smtp-from" type="text" class="input" placeholder="Để trống sẽ dùng SMTP Username">
+                </div>
+                <div class="field">
+                  <label for="set-smtp-pass">
+                    Mật khẩu / App Password SMTP
+                    <span id="smtp-pass-status" class="badge badge-neutral">Chưa lưu</span>
+                  </label>
+                  <input id="set-smtp-pass" type="password" class="input" autocomplete="new-password" placeholder="Nhập mật khẩu SMTP mới">
+                  <label class="checkbox-row">
+                    <input id="set-clear-smtp-pass" type="checkbox">
+                    <span>Xóa mật khẩu SMTP đã lưu</span>
+                  </label>
+                </div>
+                <div class="field" style="justify-content: center;">
+                  <label class="checkbox-row">
+                    <input id="set-smtp-ssl" type="checkbox" checked>
+                    <span>Bật SSL / STARTTLS (cổng 587)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <h3>Tích hợp LLM mở rộng (Tùy chọn)</h3>
+              <div class="form-grid form-grid-2">
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label class="checkbox-row">
+                    <input id="set-llm-enabled" type="checkbox">
+                    <span>Bật hỗ trợ diễn đạt bằng LLM ngoài (vẫn bám sát tài liệu bài học)</span>
+                  </label>
+                </div>
+                <div class="field">
+                  <label for="set-llm-base-url">LLM Endpoint URL</label>
+                  <input id="set-llm-base-url" type="text" class="input" placeholder="https://api.openai.com/v1/chat/completions">
+                </div>
+                <div class="field">
+                  <label for="set-llm-model">LLM Model</label>
+                  <input id="set-llm-model" type="text" class="input" placeholder="gpt-4o-mini">
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="set-llm-api-key">
+                    LLM API Key
+                    <span id="llm-key-status" class="badge badge-neutral">Chưa lưu</span>
+                  </label>
+                  <input id="set-llm-api-key" type="password" class="input" autocomplete="new-password" placeholder="Nhập API Key mới (để trống để giữ nguyên)">
+                  <label class="checkbox-row">
+                    <input id="set-clear-llm-key" type="checkbox">
+                    <span>Xóa LLM API Key đã lưu</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div id="settings-status" class="alert hidden" role="status"></div>
+
+            <div class="actions-row">
+              <button type="submit" id="save-settings-btn" class="btn btn-primary">
+                Lưu cài đặt
+              </button>
+              <button type="button" id="test-email-btn" class="btn btn-secondary">
+                Gửi email kiểm tra
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      Khu vực quản trị giáo viên — Giáo dục thể chất 10 (Cầu lông)
+    </footer>
+  </div>
+
+  <script src="/teacher.js"></script>
+</body>
+</html>

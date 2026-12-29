@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trợ lý học tập Cầu lông 10 — Giáo dục thể chất 10</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="header-top">
+          <div class="brand">
+            <div class="brand-icon" aria-hidden="true">🏸</div>
+            <div class="brand-text">
+              <h1 class="brand-title">Trợ lý Cầu lông Lớp 10</h1>
+              <p class="brand-subtitle">Giáo dục thể chất 10 — Hỏi đáp &amp; Ôn tập kiến thức</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <a class="header-link" href="/teacher">Khu vực giáo viên</a>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <div class="lesson-picker">
+            <label for="lesson-select">Bài học đang chọn</label>
+            <select id="lesson-select" aria-label="Chọn bài học">
+              <option value="">Đang tải danh sách bài học...</option>
+            </select>
+          </div>
+
+          <nav class="nav-tabs" role="tablist" aria-label="Chức năng học tập">
+            <button
+              type="button"
+              id="tab-btn-chat"
+              class="tab-btn active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="chat-panel"
+            >
+              Hỏi đáp với Trợ lý
+            </button>
+            <button
+              type="button"
+              id="tab-btn-review"
+              class="tab-btn"
+              role="tab"
+              aria-selected="false"
+              aria-controls="review-panel"
+            >
+              Ôn tập kiến thức
+            </button>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Panel 1: Hỏi đáp với Trợ lý -->
+      <section id="chat-panel" role="tabpanel" aria-labelledby="tab-btn-chat">
+        <!-- Student Gate Card -->
+        <div id="student-gate" class="card gate-card">
+          <h2 class="card-title">Nhập thông tin học sinh để bắt đầu</h2>
+          <p class="card-subtitle">
+            Vui lòng điền đầy đủ Họ và tên và Lớp. Mọi câu hỏi của em sẽ được trợ lý giải đáp và gửi tới giáo viên bộ môn.
+          </p>
+          <form id="student-gate-form" novalidate>
+            <div class="form-grid form-grid-2">
+              <div class="field">
+                <label for="student-name">Họ và tên <span aria-hidden="true">*</span></label>
+                <input
+                  id="student-name"
+                  name="studentName"
+                  type="text"
+                  class="input"
+                  maxlength="80"
+                  autocomplete="name"
+                  placeholder="Ví dụ: Nguyễn Minh Anh"
+                  required
+                >
+              </div>
+              <div class="field">
+                <label for="student-class">Lớp <span aria-hidden="true">*</span></label>
+                <input
+                  id="student-class"
+                  name="studentClass"
+                  type="text"
+                  class="input"
+                  maxlength="30"
+                  placeholder="Ví dụ: 10A1"
+                  required
+                >
+              </div>
+            </div>
+            <div id="gate-error" class="alert alert-error hidden" role="alert"></div>
+            <div class="actions-row">
+              <button type="submit" id="gate-submit-btn" class="btn btn-primary">
+                Bắt đầu hỏi đáp
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Unlocked Student Identity Bar -->
+        <div id="student-bar" class="student-bar hidden">
+          <div class="student-identity">
+            <span class="badge badge-success">Đã xác nhận</span>
+            <span id="student-info-display"></span>
+          </div>
+          <button type="button" id="change-student-btn" class="btn btn-secondary btn-sm">
+            Đổi thông tin
+          </button>
+        </div>
+
+        <!-- Chat Workspace -->
+        <div class="card chat-workspace">
+          <div id="chat-locked-notice" class="chat-locked-notice">
+            Khung trò chuyện đang khóa. Hãy nhập <strong>Họ và tên</strong> và <strong>Lớp</strong> ở phía trên để mở khóa và đặt câu hỏi.
+          </div>
+
+          <div class="chips-section">
+            <span class="chips-label">Gợi ý câu hỏi nhanh theo bài học:</span>
+            <div id="suggestion-chips" class="chips-list"></div>
+          </div>
+
+          <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+          <form id="chat-form" class="chat-form" novalidate>
+            <label for="chat-input" class="sr-only">Nhập câu hỏi của em</label>
+            <div class="chat-input-row">
+              <textarea
+                id="chat-input"
+                class="textarea"
+                rows="2"
+                maxlength="1000"
+                placeholder="Nhập câu hỏi về kĩ thuật, luật giao cầu hoặc kiến thức cầu lông..."
+                disabled
+              ></textarea>
+              <button type="submit" id="chat-send-btn" class="btn btn-primary" disabled>
+                Gửi câu hỏi
+              </button>
+            </div>
+            <div id="chat-error" class="alert alert-error hidden" role="alert"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Panel 2: Ôn tập kiến thức -->
+      <section id="review-panel" class="hidden" role="tabpanel" aria-labelledby="tab-btn-review">
+        <div id="review-content" class="card">
+          <p class="card-subtitle">Đang tải nội dung ôn tập...</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      Ứng dụng Trợ lý học tập môn Giáo dục thể chất 10 (Nội dung tự chọn: Cầu lông)
+    </footer>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
